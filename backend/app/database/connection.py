@@ -1,0 +1,26 @@
+"""Database connection module."""
+
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.orm import sessionmaker
+from app.config import settings
+
+engine = create_async_engine(
+    settings.database_url,
+    echo=False,  # Set to True for debugging
+    pool_pre_ping=True,
+)
+
+async_session = sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+)
+
+
+async def get_db() -> AsyncSession:
+    """Get database session."""
+    async with async_session() as session:
+        try:
+            yield session
+        finally:
+            await session.close()
